@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: shiplint
+    runtime: node
+    plan: 0.5c-512mb
+    region: singapore
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /
+    autoDeployTrigger: checksPass
+    disk:
+      name: shiplint-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: 24.22.1
+      - key: DATA_DIR
+        value: /var/data
+      - key: VITE_FLAGSMITH_ENVIRONMENT_KEY
+        sync: false
+      - key: VITE_FLAGSMITH_EXPERIMENT_FLAG
+        value: remediation_ux_mode

@@ -1,5 +1,7 @@
 # ShipLint
 
+[![CI](https://github.com/BOTPranav-01/shiplint/actions/workflows/ci.yml/badge.svg)](https://github.com/BOTPranav-01/shiplint/actions/workflows/ci.yml)
+
 ShipLint is a browser-based code-audit demo for the **Flagsmith Toggle Wars — Track 01: Test Something Real**. It compares two ways to help a developer act on a finding: a diagnostic checklist (`control`) and an inline diff with patch actions (`inline_patch`). Flagsmith serves the experiment variants and records exposures and events.
 
 > ShipLint uses a small set of heuristic rules against sample code. Its score is not a security certification, and generated patches need review. The editor runs in the browser; this app does not upload the code being edited.
@@ -62,7 +64,7 @@ Adding `--send-flagsmith-events` explicitly sends simulated exposures and conver
 
 ## Deploy
 
-For the shared Inspector scorecard, deploy the Node server (`npm run build`, then `npm start`) and set `VITE_FLAGSMITH_ENVIRONMENT_KEY` at **build time**. The server stores its local event file under `data/` by default; set `DATA_DIR` to a mounted persistent volume path on your host.
+For the shared Inspector scorecard, deploy the Node server (`npm run build`, then `npm start`) and set `VITE_FLAGSMITH_ENVIRONMENT_KEY` at **build time**. `render.yaml` configures a single-instance Render web service in Singapore with `DATA_DIR` on a 1 GB persistent disk; the Blueprint prompts for the browser-safe Flagsmith environment key. Create the service from the public GitHub repo using Render's **New → Blueprint** flow, review the paid `0.5c-512mb` plan and disk cost in the dashboard, then deploy. A Render API credential is not configured in this workspace, so the service must be created from the Render dashboard.
 
 The JSON store is suitable only for this small demo on one server instance with persistent disk. Ephemeral filesystems lose data on restart, and multiple replicas/serverless deployments do not share this store. Use a shared database before scaling. A static-only deployment can serve the UI, but this repository does not include serverless handlers for `/api/experiment/*`; its scorecard will be browser-local rather than shared.
 
@@ -72,6 +74,13 @@ After deployment, verify the Flagsmith connection indicator, variant assignment,
 
 The official [Toggle Wars page and judging scorecard](https://www.wemakedevs.org/hackathons/flagsmith) prioritizes Flagsmith's role, impact, creativity, and a clear demo. Track 01 specifically looks for one well-designed experiment, a clear hypothesis, versions behind a flag, metrics from events, and explainable results. The [rules](https://www.wemakedevs.org/hackathons/flagsmith/rules) require registration, a public GitHub repository, a README with setup and Flagsmith usage, and a short video of the working project; simulated traffic is permitted when disclosed.
 
+| Judge criterion | What the demo shows |
+|---|---|
+| Use of Flagsmith | One live multivariate flag serves the two remediation UIs; the SDK records exposure and metric events. |
+| Impact | A developer-facing workflow aims to reduce friction between finding and applying a fix; the experiment tests, rather than assumes, that impact. |
+| Creativity | The variants compare two remediation interactions in a code-audit workflow, not unrelated feature toggles. |
+| Demo video | Show the problem, flag/experiment configuration, both variants, real event instrumentation, and the actual result with its uncertainty. |
+
 Suggested 2m30s demo outline:
 
 1. Show **Express Payment API** and explain the fix-adoption problem and hypothesis.
@@ -80,4 +89,4 @@ Suggested 2m30s demo outline:
 4. In the Inspector, explain the `r` and `s` counts, minimum sample floor, uncertainty interval, and SRM check. Do not call a simulated/mixed cohort a real winner; show Flagsmith's experiment results and explain the sample source.
 5. If real results meet your predeclared decision rule, show the winner being rolled out in Flagsmith. Otherwise say the result is inconclusive rather than claiming a win.
 
-Before submitting, confirm the public repo and live URL work without local files, record and upload the short demo video, explain Flagsmith setup in this README, and submit all required links on the official hackathon page before its stated deadline.
+Before submitting, register every team member, confirm the public repo and live URL work without local files, record and upload the short demo video, explain Flagsmith setup in this README, and submit the repo, deployed URL, and video on the official hackathon page by **November 29, 2026 at 8:00 PM IST**.
