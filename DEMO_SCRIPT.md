@@ -20,7 +20,7 @@
   2. Select the **Flagsmith Experiment** preset. In `control`, click *Copy Fix Snippet*; in `inline_patch`, preview a diff and apply a patch. Show the code change and the corresponding conversion/guardrail events.
 
 ## 1:40 – 2:15 | Reading Results & Deciding What to Do
-- **Visual:** Show the actual Flagsmith Experiment Results page (exposures, metrics, lift, credible interval, win probability, and SRM status). If discussing the local Inspector, explain `r` (live), `s` (simulated), and `p` (preview) labels.
+- **Visual:** Show the actual Flagsmith Experiment Results page (exposures, metrics, lift, credible interval, win probability, mean-time guardrail, and SRM status). If discussing the local Inspector, explain `r` (live), `s` (simulated), and `p` (preview) labels.
 - **Voiceover:**
   > *"We check sample counts, the uncertainty interval, win probability, and sample-ratio health together. Synthetic identities are labeled separately and are not evidence of real user impact. [State the actual observed result; if it is inconclusive, say so.]"*
 

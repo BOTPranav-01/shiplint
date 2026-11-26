@@ -120,17 +120,21 @@ export function App({ initialVisitorId }: AppProps) {
     (variant: ExperimentVariant, enrolled: boolean) => {
       setActiveVariant(variant);
       setInExperiment(enrolled);
-      setExposureSent(true);
-      void recordExperimentTelemetry({
-        visitorId,
-        variant,
-        eventType: 'exposure',
-        source: isLiveCloud ? 'real_browser' : 'local_preview',
-      });
+      setExposureSent(!isLiveCloud || enrolled);
+      if (!isLiveCloud || enrolled) {
+        void recordExperimentTelemetry({
+          visitorId,
+          variant,
+          eventType: 'exposure',
+          source: isLiveCloud ? 'real_browser' : 'local_preview',
+        });
+      }
       appendLog(
         'exposure',
         isLiveCloud
-          ? `useExperiment("${EXPERIMENT_FLAG_NAME}") → variant="${variant}", inExperiment=${enrolled}`
+          ? enrolled
+            ? `useExperiment("${EXPERIMENT_FLAG_NAME}") → variant="${variant}", inExperiment=true`
+            : `Identity is not enrolled in "${EXPERIMENT_FLAG_NAME}"; no exposure counted`
           : `Local preview assignment → variant="${variant}" (not a Flagsmith exposure)`
       );
     },
@@ -139,6 +143,11 @@ export function App({ initialVisitorId }: AppProps) {
 
   const recordConversionEvents = useCallback(
     (elapsedSeconds: number, actionLabel: string) => {
+      if (isLiveCloud && !inExperiment) {
+        appendLog('conversion', `Not recorded: identity is not enrolled (${actionLabel})`);
+        return false;
+      }
+
       setConversionSent(true);
 
       if (isLiveCloud) {
@@ -173,15 +182,19 @@ export function App({ initialVisitorId }: AppProps) {
           : `Local preview recorded "${GUARDRAIL_EVENT_NAME}" (${elapsedSeconds}s)`
       );
       if (isLiveCloud) appendLog('flush', 'flushEvents() requested');
+      return true;
     },
-    [isLiveCloud, selectedPresetId, appendLog, visitorId, activeVariant]
+    [isLiveCloud, inExperiment, selectedPresetId, appendLog, visitorId, activeVariant]
   );
 
   const handleCopyFixChecklist = (
     finding: AuditFinding,
     elapsedSeconds: number
   ) => {
-    recordConversionEvents(elapsedSeconds, `checklist_copy:${finding.ruleId}`);
+    if (!recordConversionEvents(elapsedSeconds, `checklist_copy:${finding.ruleId}`)) {
+      setBannerMessage('This identity is outside the running experiment; this action was not counted.');
+      return;
+    }
     setBannerMessage(`Copied fix snippet for "${finding.title}" — tracked ${PRIMARY_EVENT_NAME}.`);
   };
 
@@ -192,7 +205,10 @@ export function App({ initialVisitorId }: AppProps) {
     const patched = applyFindingPatch(code, finding);
     setCode(patched);
     void navigator.clipboard?.writeText(patched);
-    recordConversionEvents(elapsedSeconds, `inline_patch:${finding.ruleId}`);
+    if (!recordConversionEvents(elapsedSeconds, `inline_patch:${finding.ruleId}`)) {
+      setBannerMessage('This identity is outside the running experiment; this action was not counted.');
+      return;
+    }
     setBannerMessage(`Applied patch for "${finding.title}" & copied updated code.`);
   };
 
@@ -200,7 +216,10 @@ export function App({ initialVisitorId }: AppProps) {
     const patched = applyAllFindingPatches(code, report.findings);
     setCode(patched);
     void navigator.clipboard?.writeText(patched);
-    recordConversionEvents(elapsedSeconds, `inline_patch_all:${report.findings.length}`);
+    if (!recordConversionEvents(elapsedSeconds, `inline_patch_all:${report.findings.length}`)) {
+      setBannerMessage('This identity is outside the running experiment; this action was not counted.');
+      return;
+    }
     setBannerMessage(
       `Applied all ${report.findings.length} patches & copied updated code. Review before using.`
     );

@@ -25,6 +25,7 @@ interface RemediationPanelBaseProps {
  */
 export const LiveFlagsmithRemediation: React.FC<RemediationPanelBaseProps> = ({
   findings,
+  visitorId,
   onApplySinglePatch,
   onApplyAllPatches,
   onCopyFix,
@@ -46,14 +47,14 @@ export const LiveFlagsmithRemediation: React.FC<RemediationPanelBaseProps> = ({
       exposedAtRef.current = performance.now();
     }
     if (!flag) return;
-    const key = `${activeVariant}:${inExperiment}`;
+    const key = `${visitorId}:${activeVariant}:${inExperiment}`;
     if (reportedRef.current !== key) {
       reportedRef.current = key;
       exposedAtRef.current = performance.now();
       onExposureResolved(activeVariant, inExperiment);
       void flagsmith.flushEvents();
     }
-  }, [flag, activeVariant, inExperiment, flagsmith, onExposureResolved]);
+  }, [flag, activeVariant, inExperiment, flagsmith, onExposureResolved, visitorId]);
 
   const getElapsedSeconds = () => {
     const start = exposedAtRef.current || performance.now();

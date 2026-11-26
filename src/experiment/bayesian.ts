@@ -35,6 +35,7 @@ export interface BayesianScorecard {
     | 'COLLECTING_DATA'
     | 'SRM_WARNING'
     | 'WINNING'
+    | 'GUARDRAIL_WARNING'
     | 'LOSING'
     | 'INCONCLUSIVE'
     | 'VALIDATION_ONLY';
@@ -224,14 +225,22 @@ export function computeBayesianScorecard(
 
   let verdict: BayesianScorecard['verdict'] = 'INCONCLUSIVE';
   let verdictReason =
-    '95% credible interval crosses 0% or win probability is below 95% — keep collecting traffic.';
+    'Primary metric is uncertain or the observed guardrail data is missing — keep collecting traffic.';
+  const primaryMetricWins = chanceToBeatControl >= 95 && ciLowPercent > 0;
 
   if (srmWarning) {
     verdict = 'SRM_WARNING';
     verdictReason = `Sample Ratio Mismatch detected (p=${srmPValue}). Do not roll out until traffic split is fixed.`;
-  } else if (chanceToBeatControl >= 95 && ciLowPercent > 0) {
+  } else if (primaryMetricWins && guardrailDeltaSeconds === null) {
+    verdict = 'INCONCLUSIVE';
+    verdictReason =
+      'The primary metric clears its threshold, but remediation-time data is missing for one or both arms. Do not roll out until the guardrail can be evaluated.';
+  } else if (primaryMetricWins && guardrailDeltaSeconds !== null && guardrailDeltaSeconds > 0) {
+    verdict = 'GUARDRAIL_WARNING';
+    verdictReason = `The primary metric clears its threshold, but inline_patch has a worse observed mean remediation time (+${guardrailDeltaSeconds}s). Keep collecting data and do not roll out.`;
+  } else if (primaryMetricWins) {
     verdict = 'WINNING';
-    verdictReason = `inline_patch has ${chanceToBeatControl}% chance to beat control with 95% CI strictly above 0% (+${ciLowPercent}% to +${ciHighPercent}%). Safe to roll out 100% in Flagsmith.`;
+    verdictReason = `inline_patch has ${chanceToBeatControl}% chance to beat control with a 95% CI strictly above 0% (+${ciLowPercent}% to +${ciHighPercent}%), and its observed mean remediation time is not higher. Verify Flagsmith's results before rollout.`;
   } else if (chanceToBeatControl <= 5 && ciHighPercent < 0) {
     verdict = 'LOSING';
     verdictReason = `inline_patch is underperforming control (${chanceToBeatControl}% chance to win). Keep control.`;

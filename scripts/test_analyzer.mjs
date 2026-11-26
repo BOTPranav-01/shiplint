@@ -82,6 +82,18 @@ assert.ok((winCard.chanceToBeatControl ?? 0) >= 95);
 assert.ok((winCard.ciLowPercent ?? 0) > 0);
 console.log('\nPASS [bayesian synthetic positive-control] positive fixture is detected (not experiment data)');
 
+const worseGuardrail = computeBayesianScorecard(
+  winningRecords.map((record) =>
+    record.variant === 'inline_patch' ? { ...record, remediationSeconds: 30 } : record
+  )
+);
+assert.equal(worseGuardrail.verdict, 'GUARDRAIL_WARNING');
+const missingGuardrail = computeBayesianScorecard(
+  winningRecords.map((record) => ({ ...record, remediationSeconds: undefined }))
+);
+assert.equal(missingGuardrail.verdict, 'INCONCLUSIVE');
+console.log('PASS [bayesian guardrail] worse or missing remediation-time data blocks rollout verdicts');
+
 const simulatedOnly = computeBayesianScorecard(winningRecords.map((record) => ({
   ...record,
   source: 'simulated',

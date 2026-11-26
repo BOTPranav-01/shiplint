@@ -44,6 +44,10 @@ const VERDICT_BADGE: Record<BayesianScorecard['verdict'], { label: string; style
     label: 'Winner Ready (>=95%)',
     style: 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300',
   },
+  GUARDRAIL_WARNING: {
+    label: 'Guardrail Warning',
+    style: 'border-rose-500/40 bg-rose-500/15 text-rose-300',
+  },
   LOSING: {
     label: 'Underperforming',
     style: 'border-rose-500/30 bg-rose-500/15 text-rose-300',
@@ -216,7 +220,7 @@ export const ExperimentInspectorDrawer: React.FC<ExperimentInspectorDrawerProps>
 
             {scorecard ? (
               <>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                   <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-2.5">
                     <span className="text-[10px] uppercase tracking-wider text-zinc-500">
                       Enrolled
@@ -263,6 +267,24 @@ export const ExperimentInspectorDrawer: React.FC<ExperimentInspectorDrawerProps>
                           : `PASS (p=${scorecard.srmPValue})`
                         : 'Need >= 100'}
                     </p>
+                  </div>
+                  <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-2.5">
+                    <span className="text-[10px] uppercase tracking-wider text-zinc-500">
+                      Mean Time Δ
+                    </span>
+                    <p
+                      className={`mt-1 text-base font-bold ${
+                        scorecard.guardrailDeltaSeconds !== null &&
+                        scorecard.guardrailDeltaSeconds > 0
+                          ? 'text-rose-400'
+                          : 'text-emerald-400'
+                      }`}
+                    >
+                      {scorecard.guardrailDeltaSeconds !== null
+                        ? `${scorecard.guardrailDeltaSeconds > 0 ? '+' : ''}${scorecard.guardrailDeltaSeconds}s`
+                        : '—'}
+                    </p>
+                    <p className="text-[10px] text-zinc-500">inline_patch − control</p>
                   </div>
                 </div>
 

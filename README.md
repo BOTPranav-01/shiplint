@@ -86,7 +86,7 @@ Suggested 2m30s demo outline:
 1. Show **Express Payment API** and explain the fix-adoption problem and hypothesis.
 2. Show the Flagsmith flag, the 50/50 experiment, its two variations, and the two event metrics.
 3. Switch to **Flagsmith Experiment** preset. Show the same assigned visitor's `control` checklist or `inline_patch` diff, apply/copy one fix, and show the SDK event stream.
-4. In the Inspector, explain the `r` and `s` counts, minimum sample floor, uncertainty interval, and SRM check. Do not call a simulated/mixed cohort a real winner; show Flagsmith's experiment results and explain the sample source.
+4. In the Inspector, explain the `r`, `s`, and `p` counts, minimum sample floor, uncertainty interval, mean-time guardrail, and SRM check. Do not call a simulated/mixed cohort a real winner; show Flagsmith's experiment results and explain the sample source.
 5. If real results meet your predeclared decision rule, show the winner being rolled out in Flagsmith. Otherwise say the result is inconclusive rather than claiming a win.
 
 Before submitting, register every team member, confirm the public repo and live URL work without local files, record and upload the short demo video, explain Flagsmith setup in this README, and submit the repo, deployed URL, and video on the official hackathon page by **November 29, 2026 at 8:00 PM IST**.
