@@ -90,7 +90,8 @@ async function simulateUser(index) {
   const identifier = `sim_${runTag}_${seed}_${index}`;
   const flags = await flagsmith.getIdentityFlags(identifier);
   const flag = flags.getFlag(FLAG_NAME);
-  if (!flag.experiment?.inExperiment) {
+  const eligible = flag.experiment ? Boolean(flag.experiment.inExperiment) : Boolean(flag.enabled);
+  if (!eligible) {
     unenrolledUsers += 1;
     return;
   }

@@ -57,6 +57,7 @@ export function App({ initialVisitorId }: AppProps) {
 
   const [activeVariant, setActiveVariant] = useState<ExperimentVariant>('control');
   const [inExperiment, setInExperiment] = useState<boolean>(false);
+  const [eligibleForTracking, setEligibleForTracking] = useState<boolean>(false);
   const [exposureSent, setExposureSent] = useState<boolean>(false);
   const [conversionSent, setConversionSent] = useState<boolean>(false);
   const [bannerMessage, setBannerMessage] = useState<string | null>(null);
@@ -117,11 +118,12 @@ export function App({ initialVisitorId }: AppProps) {
   };
 
   const handleExposureResolved = useCallback(
-    (variant: ExperimentVariant, enrolled: boolean) => {
+    (variant: ExperimentVariant, enrolled: boolean, isEligible: boolean) => {
       setActiveVariant(variant);
       setInExperiment(enrolled);
-      setExposureSent(!isLiveCloud || enrolled);
-      if (!isLiveCloud || enrolled) {
+      setEligibleForTracking(isEligible);
+      setExposureSent(!isLiveCloud || isEligible);
+      if (!isLiveCloud || isEligible) {
         void recordExperimentTelemetry({
           visitorId,
           variant,
@@ -134,7 +136,9 @@ export function App({ initialVisitorId }: AppProps) {
         isLiveCloud
           ? enrolled
             ? `useExperiment("${EXPERIMENT_FLAG_NAME}") → variant="${variant}", inExperiment=true`
-            : `Identity is not enrolled in "${EXPERIMENT_FLAG_NAME}"; no exposure counted`
+            : isEligible
+              ? `Flagsmith multivariate split ("${EXPERIMENT_FLAG_NAME}") → variant="${variant}" (Free Plan)`
+              : `Identity is not enrolled in "${EXPERIMENT_FLAG_NAME}"; no exposure counted`
           : `Local preview assignment → variant="${variant}" (not a Flagsmith exposure)`
       );
     },
@@ -143,7 +147,7 @@ export function App({ initialVisitorId }: AppProps) {
 
   const recordConversionEvents = useCallback(
     (elapsedSeconds: number, actionLabel: string) => {
-      if (isLiveCloud && !inExperiment) {
+      if (isLiveCloud && !eligibleForTracking) {
         appendLog('conversion', `Not recorded: identity is not enrolled (${actionLabel})`);
         return false;
       }
@@ -184,7 +188,7 @@ export function App({ initialVisitorId }: AppProps) {
       if (isLiveCloud) appendLog('flush', 'flushEvents() requested');
       return true;
     },
-    [isLiveCloud, inExperiment, selectedPresetId, appendLog, visitorId, activeVariant]
+    [isLiveCloud, eligibleForTracking, selectedPresetId, appendLog, visitorId, activeVariant]
   );
 
   const handleCopyFixChecklist = (
@@ -228,6 +232,8 @@ export function App({ initialVisitorId }: AppProps) {
   const handleRotateIdentity = async () => {
     const nextId = resetVisitorId();
     setVisitorId(nextId);
+    setInExperiment(false);
+    setEligibleForTracking(false);
     setExposureSent(false);
     setConversionSent(false);
     if (isLiveCloud) {
